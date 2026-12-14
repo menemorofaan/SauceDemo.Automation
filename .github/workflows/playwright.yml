@@ -1,0 +1,43 @@
+name: Playwright Tests
+
+# Когда запускать? При каждом push или Pull Request в ветку main или master
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    # Запускаем на чистой виртуальной машине с Linux Ubuntu
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Скачиваем твой репозиторий на виртуальный сервер
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    # 2. Устанавливаем .NET SDK
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x' # твоя версия .NET
+
+    # 3. Собираем проект
+    - name: Build project
+      run: dotnet build
+
+    # 4. Скачиваем браузеры Playwright вместе с зависимостями Linux (--with-deps критически важен на Linux!)
+    - name: Install Playwright Browsers
+      run: |
+        pwsh -Command "& (Get-ChildItem -Recurse -Filter playwright.ps1 | Select-Object -ExpandProperty FullName -First 1) install --with-deps"
+
+    # 5. Запускаем тесты!
+    - name: Run Tests
+      run: dotnet test --no-build --verbosity normal
+
+    # 6. Если тесты упали — сохраняем скриншоты как артефакт
+    - name: Upload Screenshots on Failure
+      uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: failed-test-screenshots
+        path: '**/Screenshots/*'
+        if-no-files-found: ignore
