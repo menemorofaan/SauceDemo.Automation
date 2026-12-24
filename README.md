@@ -5,10 +5,12 @@
 ![Playwright](https://img.shields.io/badge/Playwright-v1.65+-2EAD33?logo=playwright&logoColor=white)
 ![RestSharp](https://img.shields.io/badge/RestSharp-API%20Client-blue)
 ![NUnit](https://img.shields.io/badge/NUnit-4.0%2B-C21325)
+![SQLite](https://img.shields.io/badge/SQLite-In--Memory-003B57?logo=sqlite&logoColor=white)
+![Dapper](https://img.shields.io/badge/Dapper-Micro--ORM-e05d44)
 ![Allure](https://img.shields.io/badge/Allure%20Report-2.15-orange)
 ![CI/CD](https://img.shields.io/badge/GitHub%20Actions-Configured-2088FF?logo=github-actions)
 
-A comprehensive, production-ready Test Automation Framework built with **C# (.NET 10)** covering both **Web UI (Playwright)** and **RESTful API (RestSharp)** layers with advanced reporting via **Allure**.
+> A comprehensive, production-ready Test Automation Framework built with **C# (.NET 10)** covering **Web UI (Playwright)**, **RESTful API (RestSharp)**, and **Database Integration (SQLite + Dapper)** layers with advanced reporting via **Allure**.
 
 ---
 
@@ -47,6 +49,11 @@ A comprehensive, production-ready Test Automation Framework built with **C# (.NE
 * **Data Transfer Objects (DTO):** Strongly-typed request/response models using modern `System.Text.Json` attributes (`[JsonPropertyName]`).
 * **Test Data Factory:** Static factory (`BookingDataFactory`) with default parameter fallbacks for clean, boilerplate-free test setups.
 
+### 🗄️ 3. Database Integration Testing (SQLite & Dapper)
+* **In-Memory DB Isolation:** Utilizes an in-memory SQLite database providing lightning-fast execution, zero local disk footprint, and automatic test data isolation.
+* **Architecture Pattern:** Inherits from `DatabaseTestBase` managing connection lifecycle, schema initialization, and teardown disposal.
+* **Data Seeding & DTO Mapping:** Uses Dapper for parameterized SQL queries (`@Id`), preventing injection vulnerabilities and mapping relational rows directly into strongly-typed `ProductDto` models.
+
 ---
 
 ## 📁 Project Structure
@@ -61,6 +68,8 @@ SauceDemo.Automation/
 ├── Tests/
 │   ├── Api/               # API Integration Tests (BookingApiTests)
 │   ├── BaseTest.cs        # Playwright Test Base (Video, Screenshots, Allure Hooks)
+│   ├── DatabaseTestBase.cs# SQLite In-Memory setup, schema creation, and disposal
+│   ├── DatabaseTests.cs   # Dapper CRUD and database state verification tests
 │   ├── LoginTests.cs      # Positive/Negative Data-driven UI tests
 │   ├── E2ECheckoutTests.cs# End-to-End purchase flows with LINQ validations
 │   ├── LohiTests.cs       # Catalog sorting verification

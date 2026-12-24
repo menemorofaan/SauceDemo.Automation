@@ -87,11 +87,23 @@ public class BookingApiTests
     [Test]
     public async Task AuthClient_ShouldAuthenticateSuccessfully()
     {
-        var _authClient = new AuthClient();
-        string token = await _authClient.GetTokenAsync();
+        // Prepare the authentication request data
+        var authRequest = new AuthRequestDto
+        {
+            Username = "admin",
+            Password = "password123"
+        };
 
-        Assert.That(token, Is.Not.Null.And.Not.Empty);
-        Assert.That(token.Length, Is.GreaterThan(0));
+        // Create an instance of the AuthClient to authenticate the user
+        var authClient = new AuthClient();
+
+        // Call the AuthenticateAsync method to send the authentication request
+        var authResponse = await authClient.AuthenticateAsync(authRequest);
+
+        // Assert the response
+        Assert.That(authResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(authResponse.Data, Is.Not.Null);
+        Assert.That(authResponse.Data!.Token, Is.Not.Null.And.Not.Empty);
     }
 
     [Test]
